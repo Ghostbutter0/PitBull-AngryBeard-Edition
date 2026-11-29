@@ -1,9 +1,8 @@
 # Letter to ckknight (PitBull4's original author)
 
-Sent to the email address listed in PitBull4's own `.toc` file
-(`X-eMail: ckknight AT gmail DOT com`). Published here openly, not sent
-privately, so anyone following this project can see exactly what was asked
-and why.
+Sent to the email address listed in PitBull4's `.toc` file
+(`X-eMail: ckknight AT gmail DOT com`). Published here openly so anyone
+following this project can see exactly what was asked and why.
 
 ---
 

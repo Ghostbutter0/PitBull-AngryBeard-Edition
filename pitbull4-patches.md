@@ -1,75 +1,74 @@
 # PitBull4 Patch Notes
 
-**Goal: a fully working PitBull4 fork for Midnight** -- not just reactive
-compatibility patches. PitBull4's latest official release (v4.2.50, Jun 14
-2026) only declares interface 110207 (The War Within) -- no Midnight (12.x)
-build exists anywhere on CurseForge, and both known community Midnight forks
-(nebularg's own `midnight` branch, last touched Mar 2026; Rumorix/PitBull4-Retail)
-are unfinished/unpackaged, per their own READMEs. This covers Midnight's
-secret-value system, but also real bugs and UX gaps found along the way that
-have nothing to do with secret values (broken Blizzard APIs, Paragon/Renown
-misclassification, color accuracy, etc.) -- the target is a genuinely complete,
-working addon, not a minimal "stops erroring" patch set. Everything below is
-manually patched directly into the installed copy.
+**Goal: a fully working PitBull4 fork for Midnight.** PitBull4's latest
+official release (v4.2.50, Jun 14 2026) only declares interface 110207
+(The War Within) -- no Midnight (12.x) build exists anywhere on CurseForge,
+and both known community Midnight forks (nebularg's own `midnight` branch,
+last touched Mar 2026; Rumorix/PitBull4-Retail) are unfinished/unpackaged,
+per their own READMEs. This covers Midnight's secret-value system, plus real
+bugs and UX gaps found along the way that have nothing to do with secret
+values (broken Blizzard APIs, Paragon/Renown misclassification, color
+accuracy, etc.). The target is a complete, working addon, not a minimal
+"stops erroring" patch set. Everything below is patched directly into the
+installed copy.
 
-**If PitBull4 ever ships a real Midnight-native release, these patches should be
-dropped rather than reapplied onto the new code** -- check first whether the new
+**If PitBull4 ever ships a real Midnight-native release, drop these patches
+rather than reapplying them onto the new code.** Check first whether the new
 version already handles secret values before copying any of this over blind.
 
 ## Estimated completion toward a stable 1.0
 
-**Rough estimate: ~60-65% of the way to a version worth calling 1.0 and
-recommending for general use.** This is a judgment call based on the
-breakdown below, not a precise metric -- treat it as a rough read on
-remaining work, not a guarantee.
+**~60-65% of the way to a version worth calling 1.0 and recommending for
+general use.** This is a judgment call based on the breakdown below, not a
+precise metric.
 
-What that estimate is built from (see "Overall completion status" further
-down for the full breakdown):
-- Crash/freeze prevention against Midnight's secret-value system has been
-  applied broadly across essentially every bar module -- the addon
-  shouldn't error or silently break anywhere, which is the main blocker to
-  "usable at all."
-- A much smaller set -- HealthBar, PowerBar, AltManaBar, CastBar,
-  ReputationBar, ThreatBar, ReadyCheckIcon, SummonIcon, and the new Resource
-  Bar -- have actually been tested live end to end and confirmed correct,
-  not just guarded against crashing.
+What the estimate is built from (see "Overall completion status" below for
+the full breakdown):
+- Crash/freeze prevention against Midnight's secret-value system is applied
+  broadly across essentially every bar module -- the addon shouldn't error
+  or silently break anywhere, the main blocker to "usable at all."
+- A smaller set -- HealthBar, PowerBar, AltManaBar, CastBar, ReputationBar,
+  ThreatBar, ReadyCheckIcon, SummonIcon, and the new Resource Bar -- is
+  tested live end to end and confirmed correct, not just guarded against
+  crashing.
 - A long tail of modules (ComboPoints, Chi, Essence, HolyPower, Runes,
   ArcaneCharges, SoulShards, Totems, VisualHeal, several Classic-only
   modules, most indicator icons like BattlePet/LeaderIcon/PhaseIcon/
   Portrait/PvPIcon/QuestIcon/RaidTargetIcon/RestIcon/ResurrectionIcon/
-  VoiceIcon) have the baseline crash guards but haven't been individually
+  VoiceIcon) have the baseline crash guards but aren't individually
   re-verified live -- probably fine, not confirmed.
 - A small set of shared options (Fade, Color by PvP Class, Color NPCs by
-  Hostility) are untested the same way across every bar that has them --
-  one real open question repeated many times, not many separate bugs.
+  Hostility) is untested the same way across every bar that has them --
+  one open question repeated many times, not many separate bugs.
 - Resource Bar's Icons toggle (reusing each resource's native icon control)
-  is scoped but not built yet.
+  is scoped but not built.
 
 ## Release plan
 
-When/if this is released publicly, it will ship as a **beta**, not a 1.0 --
-consistent with the ~60-65% estimate above and the real, named gaps still
-open (the "genuinely unaudited" module list, the shared untested options,
-Icons not built). 1.0 is reserved for a version with those gaps closed and
-actually verified, not just guarded against crashing.
+If this ships publicly, it ships as a **beta**, not a 1.0 -- consistent with
+the ~60-65% estimate above and the real, named gaps still open (the
+"genuinely unaudited" module list, the shared untested options, Icons not
+built). 1.0 is reserved for a version with those gaps closed and verified,
+not just guarded against crashing.
 
 ## TOC
 
-- `PitBull4_Mainline.toc` / `PitBull4_DogTagTexts_Mainline.toc`: `## Interface` bumped
-  to `120107,120105,110207` (was `110207` only) to clear the out-of-date flag. Code
-  was audited first, not just bumped blind.
+- `PitBull4_Mainline.toc` / `PitBull4_DogTagTexts_Mainline.toc`: `## Interface`
+  bumped to `120107,120105,110207` (was `110207` only) to clear the
+  out-of-date flag. Code was audited first, not bumped blind.
 
 ## Secret-value taint fixes (Midnight's `issecretvalue()` protections)
 
-Confirmed live via AngryBeardDebug: PitBull4 had zero `issecretvalue()` handling
-anywhere in its codebase before these patches. Pattern throughout: guard the
-comparison/arithmetic, and return a *safe concrete value* instead of the raw
-secret -- returning the raw secret just defers the same error to whatever reads
-it next (caught this mistake once already, in `ScriptEnv.lua`'s `HP()`).
+Confirmed live via AngryBeardDebug: PitBull4 had zero `issecretvalue()`
+handling anywhere in its codebase before these patches. Pattern throughout:
+guard the comparison/arithmetic, and return a *safe concrete value* instead
+of the raw secret -- returning the raw secret just defers the same error to
+whatever reads it next (caught this mistake once already, in
+`ScriptEnv.lua`'s `HP()`).
 
 - `Modules/HealthBar/HealthBar.lua` -- `GetValue()`: guarded hp/max comparison.
 - `Modules/PowerBar/PowerBar.lua` -- `GetValue()`: guarded max comparison and the division.
-- `Modules/CombatFader/CombatFader.lua` -- two separate spots: `RecalculateState()`'s
+- `Modules/CombatFader/CombatFader.lua` -- two spots: `RecalculateState()`'s
   health comparison, and the `not_full`/`not_empty`/`lunar_not_empty` power-check functions.
 - `Main.lua` -- `guid_iter()`: guarded the GUID comparison.
 - `Modules/CastBar/CastBar.lua` -- guarded the icon comparison; and `UpdateInfo()`
@@ -82,7 +81,7 @@ it next (caught this mistake once already, in `ScriptEnv.lua`'s `HP()`).
   - A genuine unrelated typo bug, found while auditing the same function:
     `cast_data[guid] = del(date)` should be `del(data)` -- `date` is the global
     date-formatting function; `wipe()`-ing it threw "bad argument #1 to 'wipe'
-    (table expected, got function)". Nothing to do with secret values.
+    (table expected, got function)." Nothing to do with secret values.
 - `Modules/LuaTexts/ScriptEnv.lua` -- root-caused here rather than patched per-script:
   `MaxHP`, `MaxPower`, `Power` were raw unguarded aliases for
   `UnitHealthMax`/`UnitPowerMax`/`UnitPower`, called directly by every user-facing
@@ -95,13 +94,13 @@ it next (caught this mistake once already, in `ScriptEnv.lua`'s `HP()`).
   `UnitPower`/`UnitPowerMax`/`UnitHealth`/`UnitHealthMax`/`UnitGetIncomingHeals`.
   (`VisualHeal.lua` had a second round: the first guard had the secret-check
   *after* the `~= 0` comparison in an `and` chain -- Lua evaluates left to right,
-  so the guard never actually ran. Reordered.)
+  so the guard never ran. Reordered.)
 
 ## Second wave -- surfaced by actual combat (not just UI/options testing)
 
-A real combat session (killing mobs, looting, in Config Mode Solo) surfaced a much
-bigger batch of secret-value errors than UI testing alone had -- makes sense, since
-combat generates far more GUID/health/aura/combat-text events. Two distinct new
+A real combat session (killing mobs, looting, in Config Mode Solo) surfaced a
+much bigger batch of secret-value errors than UI testing alone -- combat
+generates far more GUID/health/aura/combat-text events. Two distinct new
 error shapes beyond "can't compare a secret value": **indexing a table with a
 secret key** (reads AND writes -- stricter than comparison, always throws) and
 **a `for` generator fed a secret instead of a table** (e.g. `next(secret_table)`).
@@ -131,9 +130,10 @@ secret key** (reads AND writes -- stricter than comparison, always throws) and
   `UNIT_COMBAT`'s `amount` parameter feeds every branch (comparison, negation,
   `tostring`/`format` into the displayed text), and `SetText()`-ing a
   secret-derived string poisons the *font string's own text* as secret too --
-  which broke an unrelated `GetText() == EXAMPLE_TEXT` check elsewhere in the file
-  later. Guard added once at the top: skip combat text for the event entirely
-  when `amount` is secret, rather than trying to guard every branch individually.
+  which broke an unrelated `GetText() == EXAMPLE_TEXT` check elsewhere in the
+  file later. Guard added once at the top: skip combat text for the event
+  entirely when `amount` is secret, rather than guarding every branch
+  individually.
 - `Modules/Highlight/Highlight.lua` `ShouldShow()` -- guarded `target_guid`/`frame.guid`
   comparison.
 - `Modules/ComboPoints/ComboPoints.lua` `UNIT_AURA` -- `update_info.addedAuras` can
@@ -151,7 +151,7 @@ secret key** (reads AND writes -- stricter than comparison, always throws) and
 Real bug report: added a Power bar to the Player frame, showed a static "0/120"
 (real value confirmed via `/run print(UnitPower("player"), UnitPowerMax("player"))`
 -- actually `120/120`) that never changed, even across combat and a `/reload`. No
-error at all -- a pure silent-failure bug, the hardest kind.
+error at all -- a pure silent-failure bug.
 
 Ruled out methodically rather than guessed: confirmed the module was enabled,
 confirmed `OnEnable` actually ran and registered events correctly (verified
@@ -173,8 +173,8 @@ to match.
 
 ## Secret power/health BAR FILL -- real, final fix, confirmed working live
 
-Long, winding investigation; this is the final, actually-confirmed-working state
-as of this writing, replacing two earlier dead ends (both described below for the
+Long investigation; this is the final, confirmed-working state as of this
+writing, replacing two earlier dead ends (both described below for the
 record, since real wrong turns are worth keeping).
 
 **Dead end #1**: tried `UnitPowerPercent`/`UnitHealthPercent` (a Blizzard API that
@@ -183,7 +183,7 @@ code) fed directly into the normal bar control. Looked promising, but calling it
 from inside PitBull4's own automated event-driven update chain returned a secret
 result every time, unlike a manually-typed `/run` call -- Blizzard apparently
 gates the real answer behind something other than "which function you call."
-Abandoned once this was confirmed live (`issecret=true` on every trace).
+Abandoned once confirmed live (`issecret=true` on every trace).
 
 **Dead end #2, partially**: a native Blizzard `StatusBar` overlay fed the RAW
 secret value via `SetMinMaxValues`/`SetValue` (matching EllesmereUI's own code),
@@ -199,13 +199,13 @@ form made the overlay track live for the first time, confirmed by the user.
 
 **Real remaining bug after that, found via a deliberate "paint the overlay
 magenta" test**: the overlay was tracking correctly the whole time, but the *real*
-underlying bar control (fed a dummy `1` so it wouldn't itself throw) is stuck full
+underlying bar control (fed a dummy `1` so it wouldn't throw) is stuck full
 and was still visible in whatever width the overlay didn't cover -- two bars,
 overlapping, only one of which was ever wrong. `control:Hide()` doesn't work: the
 shared framework code (`BarModule:UpdateFrame`) unconditionally calls
-`control:Show()` again immediately after `GetValue()` runs, every single tick,
+`control:Show()` again immediately after `GetValue()` runs, every tick,
 undoing it. Fixed with `control:SetAlpha(0)` instead -- `Show()` doesn't touch
-alpha, so it actually persists. Hiding the real control this way also hides *its*
+alpha, so it persists. Hiding the real control this way also hides *its*
 background layer, so the overlay needed its own background texture too -- parented
 to the unit frame, not to the StatusBar itself (a child texture directly on the
 StatusBar was independently confirmed to break the live redraw during an earlier,
@@ -218,7 +218,7 @@ background color (`self:ResolveBackgroundColor`, same pattern), and the overall
 opacity slider (applied to both the fill AND the background texture separately --
 missing it on the background was a real bug caught and fixed this round) all
 confirmed live: full opacity, empty opacity, and custom background color picker
-all working correctly. Applied identically to `PowerBar.lua`, `HealthBar.lua`,
+all work correctly. Applied identically to `PowerBar.lua`, `HealthBar.lua`,
 `AltManaBar.lua`.
 
 **Deficit mode**: deliberately set aside, not forgotten. EllesmereUI has no
@@ -362,7 +362,7 @@ gets for free):**
   Non-segmented mode, stacking a second inversion on top of the framework's
   own one and canceling it back out. Fixed by deleting that manual
   inversion entirely -- Non-segmented mode needs no Deficit handling of its
-  own at all; the framework already does it for every bar for free.
+  own; the framework already does it for every bar for free.
 
 All four combinations (Segmented/Non-segmented x Deficit on/off) confirmed
 live, including behavior across a fresh reload and live toggling between
@@ -411,7 +411,7 @@ flagged elsewhere in this doc, not new.
   long-running separate vanilla-ruleset client. Most of this patch set's
   actual work (the `issecretvalue()` guards) is specific to Midnight's
   secret-value system, which neither Classic/Era nor Forever has at all --
-  porting this work will mean auditing what, if anything, PitBull4 actually
+  porting this work means auditing what, if anything, PitBull4 actually
   needs fixed on those rulesets, not reapplying these same patches. Neither
   client is installed on this machine yet; that setup hasn't started.
 
@@ -434,9 +434,9 @@ Azeroth-era code, unreachable in current content).
 
 **What's actually unknown is a small, SHARED set of options, not a pile of
 per-bar unique failures:** Fade, Color by PvP Class, and Color by NPC
-hostility are untested the same way on every bar that has them -- it's a
-handful of repeated open questions, not evidence that the untested bars
-themselves are broken.
+hostility are untested the same way on every bar that has them -- a handful
+of repeated open questions, not evidence that the untested bars themselves
+are broken.
 
 **Genuinely unaudited tonight** (had basic guards from earlier passes, not
 re-verified against the live-overlay fixes built tonight): ComboPoints, Chi,
@@ -484,7 +484,7 @@ icon). Live-tested step by step:
   (`Interface\RaidFrame\RaidFrameSummon`) completely standalone, outside
   PitBull4 entirely, both with the module's original texcoord slice AND at
   full size with no texcoord at all -- confirmed live, nothing renders either
-  way. The texture file itself does not load in this client build, not just a
+  way. The texture file itself doesn't load in this client build, not just a
   bad texcoord.
 - Confirmed: Blizzard moved this to atlas-based textures. Found the exact,
   current names by pulling Blizzard's own shipped source
@@ -503,7 +503,7 @@ icon). Live-tested step by step:
 ## Custom LuaTexts script misusing a "Raw" variant for a comparison (user script, not addon code)
 
 A user-written LuaTexts "Lua:Power" text block threw `ForceTaint_Strong`:
-"attempt to compare local 'max' (a secret number value)". Root cause: the
+"attempt to compare local 'max' (a secret number value)." Root cause: the
 script used `MaxPowerRaw(unit)` -- documented in `ScriptEnv.lua` as safe ONLY
 for direct `%d`-style display formatting, since it passes the raw value
 through unguarded -- and then did `if max > 0`, a comparison, which is exactly
@@ -511,8 +511,8 @@ the forbidden operation on a value that can be secret. The sibling script on
 another layout already did this correctly with `MaxPower(unit)` (the safe
 wrapper, returns `1` instead of a secret). **Lesson for the future: in any
 custom LuaTexts script, never use a `*Raw` helper (`MaxPowerRaw`, `HPRaw`,
-`PowerRaw`, etc.) in a comparison, arithmetic, or conditional -- only ever pass
-it directly into a `%d`/`%s` format slot for display. Use the non-Raw safe
+`PowerRaw`, etc.) in a comparison, arithmetic, or conditional -- only pass it
+directly into a `%d`/`%s` format slot for display. Use the non-Raw safe
 wrapper (`MaxPower`, `HP`, `Power`) for anything a script branches on.** Since
 this lives in saved script text (not an addon file), the fix had to go through
 the in-game LuaTexts editor rather than a file edit.
@@ -528,7 +528,7 @@ the in-game LuaTexts editor rather than a file edit.
 - `HolyPower.lua` -- same pattern as Chi.
 - `Runes.lua` -- defensive guard added (num_runes is normally static at 6, not confirmed to ever actually go secret, but costs nothing to guard).
 
-**Long false alarm, fully resolved:** user reported CombatIcon rendering far below the player frame. Extensive live testing (position math, scale, control pooling, bar-layout order) repeatedly confirmed CombatIcon's own positioning code was correct the entire time -- it centers exactly on the frame's true bottom edge, every time, confirmed by live measurement. The real cause: CastBar's `idle_background` option (separate from `auto_hide`) defaults to off, so the cast bar's reserved space at the bottom of the frame is fully transparent and invisible whenever nothing is being cast -- making the frame's true bottom edge (where CombatIcon correctly anchors) look far lower than the visibly-filled Health/Power bars above it, when there was really just an invisible gap in between. No code bug; the fix is enabling the existing "Idle background" checkbox in Bars -> Cast bar, confirmed live to resolve the visual confusion. Also made `CombatIcon.lua` reposition on every poll tick instead of only on combat start/stop, as a genuine (if ultimately unnecessary for this specific issue) robustness improvement -- it was correctly identified mid-investigation that the icon's position used to only get recalculated when its own control was created/deleted, which could in principle go stale if frame geometry changed while already in combat.
+**Long false alarm, fully resolved:** user reported CombatIcon rendering far below the player frame. Extensive live testing (position math, scale, control pooling, bar-layout order) repeatedly confirmed CombatIcon's own positioning code was correct the entire time -- it centers exactly on the frame's true bottom edge, every time, confirmed by live measurement. The real cause: CastBar's `idle_background` option (separate from `auto_hide`) defaults to off, so the cast bar's reserved space at the bottom of the frame is fully transparent and invisible whenever nothing is being cast -- making the frame's true bottom edge (where CombatIcon correctly anchors) look far lower than the visibly-filled Health/Power bars above it, when there was really just an invisible gap in between. No code bug; the fix is enabling the existing "Idle background" checkbox in Bars -> Cast bar, confirmed live to resolve the visual confusion. Also made `CombatIcon.lua` reposition on every poll tick instead of only on combat start/stop, as a genuine (if ultimately unnecessary for this specific issue) robustness improvement -- the icon's position used to only get recalculated when its own control was created/deleted, which could in principle go stale if frame geometry changed while already in combat.
 
 ## ThreatBar -- real secret-value gap found on re-audit, plus a UX fix
 
@@ -579,10 +579,10 @@ hostility, Fade checkbox -- untested/unknown).
   MAX_REPUTATION_REACTION` (Exalted) first, since Paragon only legitimately
   applies once a faction is actually capped.
 - Added `/abdebug friendship <factionID>` and `/abdebug scanbars [filter]` to
-  the AngryBeardDebug addon, for dumping friendship-rep data / probing a
-  Blizzard function's real behavior, and for reading real rendered
-  StatusBar colors directly off any currently-existing frame -- built while
-  chasing this, kept since they cut out a lot of one-off `/run` round-trips.
+  the AngryBeardDebug addon, for dumping friendship-rep data, probing a
+  Blizzard function's real behavior, and reading real rendered StatusBar
+  colors directly off any currently-existing frame -- built while chasing
+  this, kept since they cut out a lot of one-off `/run` round-trips.
 
 ## ReputationBar -- real, confirmed gaps, not a secret-value issue at all
 
