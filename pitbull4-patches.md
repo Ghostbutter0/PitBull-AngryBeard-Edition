@@ -45,6 +45,14 @@ down for the full breakdown):
 - Resource Bar's Icons toggle (reusing each resource's native icon control)
   is scoped but not built yet.
 
+## Release plan
+
+When/if this is released publicly, it will ship as a **beta**, not a 1.0 --
+consistent with the ~60-65% estimate above and the real, named gaps still
+open (the "genuinely unaudited" module list, the shared untested options,
+Icons not built). 1.0 is reserved for a version with those gaps closed and
+actually verified, not just guarded against crashing.
+
 ## TOC
 
 - `PitBull4_Mainline.toc` / `PitBull4_DogTagTexts_Mainline.toc`: `## Interface` bumped
@@ -394,6 +402,18 @@ flagged elsewhere in this doc, not new.
   this patch set touches (secret-value-affected bars, the Experimental tags on
   Encounter/Artifact Power Bar, etc.) rather than leaving them to discover
   everything via the normal options UI cold.
+- **Classic/Era and Forever flavor versions**: explicitly deferred until
+  Retail reaches a stable 1.0 -- this project is Retail-only for now.
+  Confirmed live (web search): WoW Forever is an official, permanent
+  vanilla-era (original level 60 cap) ruleset Blizzard launched November 4,
+  2026, alongside Modern (Retail) and Classic, sharing the Retail client
+  rather than running as a separate executable. Classic/Era is Blizzard's
+  long-running separate vanilla-ruleset client. Most of this patch set's
+  actual work (the `issecretvalue()` guards) is specific to Midnight's
+  secret-value system, which neither Classic/Era nor Forever has at all --
+  porting this work will mean auditing what, if anything, PitBull4 actually
+  needs fixed on those rulesets, not reapplying these same patches. Neither
+  client is installed on this machine yet; that setup hasn't started.
 
 ## Overall completion status, as of this writing
 

@@ -22,6 +22,14 @@ this repository contains **no PitBull4 source code, original or modified**
 for personal reference and for anyone doing similar compatibility work who
 wants to compare notes.
 
+## Letter to the original author
+
+Since PitBull4 carries no stated license (see above), a letter was sent to
+ckknight — PitBull4's original author — asking for explicit permission to
+publish the patched/modified source. It's published here openly, not kept
+private, so the request and the reasoning behind it are visible to anyone
+following this project. See [LETTER-TO-CKKNIGHT.md](LETTER-TO-CKKNIGHT.md).
+
 ## What's actually here
 
 - `pitbull4-patches.md` — the full internal changelog: every bug found,
