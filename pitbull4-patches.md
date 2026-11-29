@@ -16,6 +16,35 @@ manually patched directly into the installed copy.
 dropped rather than reapplied onto the new code** -- check first whether the new
 version already handles secret values before copying any of this over blind.
 
+## Estimated completion toward a stable 1.0
+
+**Rough estimate: ~60-65% of the way to a version worth calling 1.0 and
+recommending for general use.** This is a judgment call based on the
+breakdown below, not a precise metric -- treat it as a rough read on
+remaining work, not a guarantee.
+
+What that estimate is built from (see "Overall completion status" further
+down for the full breakdown):
+- Crash/freeze prevention against Midnight's secret-value system has been
+  applied broadly across essentially every bar module -- the addon
+  shouldn't error or silently break anywhere, which is the main blocker to
+  "usable at all."
+- A much smaller set -- HealthBar, PowerBar, AltManaBar, CastBar,
+  ReputationBar, ThreatBar, ReadyCheckIcon, SummonIcon, and the new Resource
+  Bar -- have actually been tested live end to end and confirmed correct,
+  not just guarded against crashing.
+- A long tail of modules (ComboPoints, Chi, Essence, HolyPower, Runes,
+  ArcaneCharges, SoulShards, Totems, VisualHeal, several Classic-only
+  modules, most indicator icons like BattlePet/LeaderIcon/PhaseIcon/
+  Portrait/PvPIcon/QuestIcon/RaidTargetIcon/RestIcon/ResurrectionIcon/
+  VoiceIcon) have the baseline crash guards but haven't been individually
+  re-verified live -- probably fine, not confirmed.
+- A small set of shared options (Fade, Color by PvP Class, Color NPCs by
+  Hostility) are untested the same way across every bar that has them --
+  one real open question repeated many times, not many separate bugs.
+- Resource Bar's Icons toggle (reusing each resource's native icon control)
+  is scoped but not built yet.
+
 ## TOC
 
 - `PitBull4_Mainline.toc` / `PitBull4_DogTagTexts_Mainline.toc`: `## Interface` bumped
